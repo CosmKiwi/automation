@@ -1,0 +1,17 @@
+{
+  "name": "@cosmkiwi/automaton-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/svelte/tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.15",
+    "typescript": "^5.8.3"
+  }
+}

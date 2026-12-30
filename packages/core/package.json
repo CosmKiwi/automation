@@ -1,0 +1,20 @@
+{
+  "name": "@cosmkiwi/automaton-core",
+  "version": "0.1.0",
+  "description": "Zero-DOM BYO-LLM agent runtime, deterministic tool contract, WebMCP/MCP bridge, and CosmKiwi semantic schema.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@tanstack/ai": "^1.16.0",
+    "@tanstack/ai-anthropic": "^1.4.2",
+    "@tanstack/ai-gemini": "^1.8.0",
+    "@tanstack/ai-openai": "^1.5.0",
+    "@tanstack/ai-openrouter": "latest"
+  }
+}

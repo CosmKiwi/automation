@@ -1,0 +1,24 @@
+{
+  "name": "@cosmkiwi/automaton-svelte",
+  "version": "0.1.0",
+  "description": "Optional zero-initial-load Svelte 5 UI kit for @cosmkiwi/automaton (AutomatonPanel, AutomatonMarkdown, namespaced BYOK store).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@cosmkiwi/automaton-core": "workspace:*",
+    "marked": "^18.4.5"
+  },
+  "peerDependencies": {
+    "svelte": "^5.20.0"
+  },
+  "devDependencies": {
+    "svelte": "^5.30.0"
+  }
+}
