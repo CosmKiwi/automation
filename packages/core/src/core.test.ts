@@ -15,9 +15,9 @@ import {
   registerWebMcpTools,
   resolveAdapter,
   resolveModelRate,
-  runAutomatonTurn,
+  runAutomationTurn,
   toMcpToolDefinitions,
-  type AutomatonTool,
+  type AutomationTool,
 } from "./index.ts";
 
 describe("extractFromChunks", () => {
@@ -217,8 +217,8 @@ describe("pruneToolHistory", () => {
   });
 });
 
-describe("runAutomatonTurn", () => {
-  const sampleTools: AutomatonTool[] = [
+describe("runAutomationTurn", () => {
+  const sampleTools: AutomationTool[] = [
     {
       name: "get_kpi",
       description: "Return deterministic KPI",
@@ -235,18 +235,21 @@ describe("runAutomatonTurn", () => {
     },
   ];
 
-  test("executes tools, captures receipts, and runs verifyDraft 1-shot repair", async () => {
+  test("executes tools, captures receipts, forwards roleConfig, and runs verifyDraft 1-shot repair", async () => {
     let calls = 0;
-    const result = await runAutomatonTurn({
+    let capturedOpts: Record<string, unknown> | null = null;
+    const result = await runAutomationTurn({
       provider: "openrouter",
       model: "meta/muse-glimmer-1.5",
       apiKey: "test-key",
       prompt: "What is the KPI?",
       tools: sampleTools,
+      roleConfig: { role: "synthesis", temperature: 0.1, thinkingLevel: "medium" },
       adapterFactory: () => ({ mock: true }),
       chatRunner: async (opts) => {
         calls += 1;
         if (calls === 1) {
+          capturedOpts = opts;
           const tools = opts.tools as Array<{ execute: (a: unknown) => Promise<unknown> }>;
           await tools[0]!.execute({ metric: "length_km" });
           return {
@@ -274,6 +277,10 @@ describe("runAutomatonTurn", () => {
     });
 
     expect(calls).toBe(2);
+    const firstCall = capturedOpts as Record<string, unknown> | null;
+    expect(firstCall?.modelOptions).toEqual({ temperature: 0.1 });
+    expect(firstCall?.temperature).toBeUndefined();
+    expect(firstCall?.reasoning).toBe("medium");
     expect(result.reply).toBe("The verified KPI length_km is 42.");
     expect(result.repaired).toBe(true);
     expect(result.auditIssues).toBeUndefined();
@@ -285,7 +292,7 @@ describe("runAutomatonTurn", () => {
 
   test("handles AbortController cancellation cleanly with partial receipts", async () => {
     const controller = new AbortController();
-    const res = await runAutomatonTurn({
+    const res = await runAutomationTurn({
       provider: "openrouter",
       model: "meta/muse-glimmer-1.5",
       apiKey: "test-key",
@@ -336,7 +343,7 @@ describe("runAutomatonTurn", () => {
 });
 
 describe("webmcp & MCP helpers", () => {
-  const tools: AutomatonTool[] = [
+  const tools: AutomationTool[] = [
     {
       name: "echo",
       description: "Echo input",

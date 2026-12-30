@@ -1,15 +1,15 @@
-export { default as AutomatonMarkdown } from "./AutomatonMarkdown.svelte";
-export { default as AutomatonPanel } from "./AutomatonPanel.svelte";
+export { default as AutomationMarkdown } from "./AutomationMarkdown.svelte";
+export { default as AutomationPanel } from "./AutomationPanel.svelte";
 export {
   DEFAULT_LOCALHOST_BASE_URL,
   MAX_SAVED_CHATS,
-  createAutomatonStorage,
+  createAutomationStorage,
   formatChatSessionText,
-  lexAutomatonMarkdown,
+  lexAutomationMarkdown,
   serializeChatSessions,
-  type AutomatonByokSessionConfig,
-  type AutomatonChatSession,
-  type AutomatonChatTurn,
-  type AutomatonMarkdownToken,
-  type AutomatonStorage,
+  type AutomationByokSessionConfig,
+  type AutomationChatSession,
+  type AutomationChatTurn,
+  type AutomationMarkdownToken,
+  type AutomationStorage,
 } from "./store.ts";

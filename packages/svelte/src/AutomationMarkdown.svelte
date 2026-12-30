@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Token, Tokens } from "marked";
-  import AutomatonMarkdown from "./AutomatonMarkdown.svelte";
+  import AutomationMarkdown from "./AutomationMarkdown.svelte";
 
   interface Props {
     tokens: Token[];
@@ -52,7 +52,7 @@
     {@const p = token as Tokens.Paragraph}
     <p class="md-p">
       {#if p.tokens && p.tokens.length > 0}
-        <AutomatonMarkdown tokens={p.tokens} {allowedSchemes} {onLinkClick} />
+        <AutomationMarkdown tokens={p.tokens} {allowedSchemes} {onLinkClick} />
       {:else}
         {p.text}
       {/if}
@@ -61,7 +61,7 @@
     {@const h = token as Tokens.Heading}
     <div class={["md-h", `md-h${Math.min(Math.max(h.depth, 1), 6)}`]}>
       {#if h.tokens && h.tokens.length > 0}
-        <AutomatonMarkdown tokens={h.tokens} {allowedSchemes} {onLinkClick} />
+        <AutomationMarkdown tokens={h.tokens} {allowedSchemes} {onLinkClick} />
       {:else}
         {h.text}
       {/if}
@@ -73,7 +73,7 @@
         {#each l.items as item, iIdx (iIdx)}
           <li class="md-li">
             {#if item.tokens && item.tokens.length > 0}
-              <AutomatonMarkdown tokens={item.tokens} {allowedSchemes} {onLinkClick} />
+              <AutomationMarkdown tokens={item.tokens} {allowedSchemes} {onLinkClick} />
             {:else}
               {item.text}
             {/if}
@@ -85,7 +85,7 @@
         {#each l.items as item, iIdx (iIdx)}
           <li class="md-li">
             {#if item.tokens && item.tokens.length > 0}
-              <AutomatonMarkdown tokens={item.tokens} {allowedSchemes} {onLinkClick} />
+              <AutomationMarkdown tokens={item.tokens} {allowedSchemes} {onLinkClick} />
             {:else}
               {item.text}
             {/if}
@@ -97,7 +97,7 @@
     {@const bq = token as Tokens.Blockquote}
     <blockquote class="md-quote">
       {#if bq.tokens && bq.tokens.length > 0}
-        <AutomatonMarkdown tokens={bq.tokens} {allowedSchemes} {onLinkClick} />
+        <AutomationMarkdown tokens={bq.tokens} {allowedSchemes} {onLinkClick} />
       {:else}
         {bq.text}
       {/if}
@@ -114,7 +114,7 @@
             {#each t.header as cell, cIdx (cIdx)}
               <th style:text-align={t.align[cIdx] ?? undefined}>
                 {#if cell.tokens && cell.tokens.length > 0}
-                  <AutomatonMarkdown tokens={cell.tokens} {allowedSchemes} {onLinkClick} />
+                  <AutomationMarkdown tokens={cell.tokens} {allowedSchemes} {onLinkClick} />
                 {:else}
                   {cell.text}
                 {/if}
@@ -128,7 +128,7 @@
               {#each row as cell, cIdx (cIdx)}
                 <td style:text-align={t.align[cIdx] ?? undefined}>
                   {#if cell.tokens && cell.tokens.length > 0}
-                    <AutomatonMarkdown tokens={cell.tokens} {allowedSchemes} {onLinkClick} />
+                    <AutomationMarkdown tokens={cell.tokens} {allowedSchemes} {onLinkClick} />
                   {:else}
                     {cell.text}
                   {/if}
@@ -145,7 +145,7 @@
     {@const s = token as Tokens.Strong}
     <strong class="md-strong">
       {#if s.tokens && s.tokens.length > 0}
-        <AutomatonMarkdown tokens={s.tokens} {allowedSchemes} {onLinkClick} />
+        <AutomationMarkdown tokens={s.tokens} {allowedSchemes} {onLinkClick} />
       {:else}
         {s.text}
       {/if}
@@ -154,7 +154,7 @@
     {@const e = token as Tokens.Em}
     <em class="md-em">
       {#if e.tokens && e.tokens.length > 0}
-        <AutomatonMarkdown tokens={e.tokens} {allowedSchemes} {onLinkClick} />
+        <AutomationMarkdown tokens={e.tokens} {allowedSchemes} {onLinkClick} />
       {:else}
         {e.text}
       {/if}
@@ -163,7 +163,7 @@
     {@const d = token as Tokens.Del}
     <del>
       {#if d.tokens && d.tokens.length > 0}
-        <AutomatonMarkdown tokens={d.tokens} {allowedSchemes} {onLinkClick} />
+        <AutomationMarkdown tokens={d.tokens} {allowedSchemes} {onLinkClick} />
       {:else}
         {d.text}
       {/if}
@@ -185,13 +185,13 @@
         }}
       >
         {#if lk.tokens && lk.tokens.length > 0}
-          <AutomatonMarkdown tokens={lk.tokens} {allowedSchemes} {onLinkClick} />
+          <AutomationMarkdown tokens={lk.tokens} {allowedSchemes} {onLinkClick} />
         {:else}
           {lk.text}
         {/if}
       </a>
     {:else if lk.tokens && lk.tokens.length > 0}
-      <AutomatonMarkdown tokens={lk.tokens} {allowedSchemes} {onLinkClick} />
+      <AutomationMarkdown tokens={lk.tokens} {allowedSchemes} {onLinkClick} />
     {:else}
       {lk.text}
     {/if}
@@ -203,7 +203,7 @@
   {:else if token.type === "text"}
     {@const kids = childTokens(token)}
     {#if kids}
-      <AutomatonMarkdown tokens={kids} {allowedSchemes} {onLinkClick} />
+      <AutomationMarkdown tokens={kids} {allowedSchemes} {onLinkClick} />
     {:else}
       {(token as Tokens.Text).text}
     {/if}
@@ -218,7 +218,7 @@
 <style>
   .md-p {
     margin: 0 0 0.55em;
-    color: var(--automaton-text, #e2e8f0);
+    color: var(--automation-text, #e2e8f0);
   }
 
   .md-p:last-child {
@@ -227,7 +227,7 @@
 
   .md-h {
     font-weight: 700;
-    color: var(--automaton-heading, #f8fafc);
+    color: var(--automation-heading, #f8fafc);
     margin: 0.65em 0 0.35em;
     line-height: 1.3;
   }
@@ -254,7 +254,7 @@
   .md-list {
     margin: 0.25em 0 0.6em;
     padding-left: 1.35em;
-    color: var(--automaton-text, #e2e8f0);
+    color: var(--automation-text, #e2e8f0);
   }
 
   .md-list:last-child {
@@ -271,7 +271,7 @@
 
   .md-strong {
     font-weight: 700;
-    color: var(--automaton-heading, #f8fafc);
+    color: var(--automation-heading, #f8fafc);
   }
 
   .md-em {
@@ -338,7 +338,7 @@
   }
 
   .md-link {
-    color: var(--automaton-accent, #38bdf8);
+    color: var(--automation-accent, #38bdf8);
     text-decoration: underline;
     text-underline-offset: 2px;
   }

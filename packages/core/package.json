@@ -1,5 +1,5 @@
 {
-  "name": "@cosmkiwi/automaton-core",
+  "name": "@cosmkiwi/automation-core",
   "version": "0.1.0",
   "description": "Zero-DOM BYO-LLM agent runtime, deterministic tool contract, WebMCP/MCP bridge, and CosmKiwi semantic schema.",
   "license": "MIT",

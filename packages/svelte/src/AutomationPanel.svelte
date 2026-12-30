@@ -10,19 +10,21 @@
     formatDuration,
     formatTokens,
     formatUsd,
+    runAutomationTurn,
     toMcpToolDefinitions,
-    type AutomatonModelCatalog,
-    type AutomatonProviderId,
-    type AutomatonTool,
-    type AutomatonVerifyDraftFn,
-  } from "@cosmkiwi/automaton-core";
+    type AutomationModelCatalog,
+    type AutomationProviderId,
+    type AutomationTool,
+    type AutomationVerifyDraftFn,
+  } from "@cosmkiwi/automation-core";
   import {
-    createAutomatonStorage,
+    createAutomationStorage,
     formatChatSessionText,
-    type AutomatonChatSession,
-    type AutomatonChatTurn,
+    lexAutomationMarkdown,
+    type AutomationChatSession,
+    type AutomationChatTurn,
   } from "./store.ts";
-  import AutomatonMarkdown from "./AutomatonMarkdown.svelte";
+  import AutomationMarkdown from "./AutomationMarkdown.svelte";
 
   interface Props {
     /** Unique storage namespace (e.g. "prism", "kea", "hansard"). */
@@ -31,13 +33,13 @@
     subtitle?: string;
     placeholder?: string;
     systemPrompt: string;
-    tools: readonly AutomatonTool<any>[];
-    verifyDraft?: AutomatonVerifyDraftFn;
+    tools: readonly AutomationTool<any>[];
+    verifyDraft?: AutomationVerifyDraftFn;
     maxIterations?: number;
     starterPrompts?: string[];
     /** Show a privacy reminder recommending ZDR or localhost when private/local data is loaded. */
     privateContext?: boolean;
-    defaultProvider?: AutomatonProviderId;
+    defaultProvider?: AutomationProviderId;
     defaultModel?: string;
     webMcpActive?: boolean;
     allowedSchemes?: readonly string[];
@@ -46,7 +48,7 @@
 
   let {
     namespace,
-    title = "Ask Automaton",
+    title = "Ask Automation",
     subtitle = "BYO-LLM · Deterministic Tools",
     placeholder = "Ask a question…",
     systemPrompt,
@@ -62,23 +64,23 @@
     onLinkClick,
   }: Props = $props();
 
-  const storage = $derived(createAutomatonStorage(namespace));
+  const storage = $derived(createAutomationStorage(namespace));
 
   let expanded = $state(false);
   let showKeySetup = $state(false);
   let showModelSettings = $state(false);
   let showHistory = $state(false);
 
-  let modelCatalog = $state<AutomatonModelCatalog>(
-    createAutomatonStorage("automaton").loadModelCatalog(),
+  let modelCatalog = $state<AutomationModelCatalog>(
+    createAutomationStorage("automation").loadModelCatalog(),
   );
-  let settingsProvider = $state<AutomatonProviderId>("openrouter");
+  let settingsProvider = $state<AutomationProviderId>("openrouter");
   let newModelId = $state("");
   let newModelLabel = $state("");
   let newModelIn = $state("0.40");
   let newModelOut = $state("1.60");
 
-  let provider = $state<AutomatonProviderId>("openrouter");
+  let provider = $state<AutomationProviderId>("openrouter");
   let model = $state<string>("meta/muse-glimmer-1.5");
   let useCustomModel = $state(false);
   let apiKey = $state<string>("");
@@ -86,9 +88,9 @@
   let zdr = $state<boolean>(false);
   let persistSession = $state(true);
 
-  let sessions = $state<AutomatonChatSession[]>([]);
+  let sessions = $state<AutomationChatSession[]>([]);
   let activeChatId = $state<string | null>(null);
-  let turns = $state<AutomatonChatTurn[]>([]);
+  let turns = $state<AutomationChatTurn[]>([]);
 
   let promptDraft = $state("");
   let busy = $state(false);
@@ -183,7 +185,7 @@
     storage.clearByokConfig();
   }
 
-  function switchProvider(next: AutomatonProviderId) {
+  function switchProvider(next: AutomationProviderId) {
     provider = next;
     model = modelCatalog[next][0]?.id ?? "";
     useCustomModel = false;
@@ -192,13 +194,13 @@
     }
   }
 
-  function updateCatalog(next: AutomatonModelCatalog) {
+  function updateCatalog(next: AutomationModelCatalog) {
     modelCatalog = next;
     storage.saveModelCatalog(next);
   }
 
   function updateModelPrice(
-    prov: AutomatonProviderId,
+    prov: AutomationProviderId,
     idx: number,
     field: "label" | "inputPer1M" | "outputPer1M",
     raw: string,
@@ -212,7 +214,7 @@
     updateCatalog({ ...modelCatalog, [prov]: list });
   }
 
-  function removeModel(prov: AutomatonProviderId, idx: number) {
+  function removeModel(prov: AutomationProviderId, idx: number) {
     if (modelCatalog[prov].length <= 1) return;
     const list = modelCatalog[prov].filter((_, i) => i !== idx);
     updateCatalog({ ...modelCatalog, [prov]: list });
@@ -236,7 +238,7 @@
     newModelLabel = "";
   }
 
-  function resetProviderModels(prov: AutomatonProviderId) {
+  function resetProviderModels(prov: AutomationProviderId) {
     const defaults = DEFAULT_MODEL_CATALOG[prov].map((m) => ({ ...m }));
     updateCatalog({ ...modelCatalog, [prov]: defaults });
     if (provider === prov && !useCustomModel) {
@@ -244,7 +246,7 @@
     }
   }
 
-  function persistActiveSession(chatId: string, nextTurns: AutomatonChatTurn[], firstPrompt?: string) {
+  function persistActiveSession(chatId: string, nextTurns: AutomationChatTurn[], firstPrompt?: string) {
     let totalInputTokens = 0;
     let totalOutputTokens = 0;
     let totalThinkingTokens = 0;
@@ -265,7 +267,7 @@
     const rawTitle = prev?.title || firstPrompt || nextTurns[0]?.content || "Untitled chat";
     const sessionTitle = rawTitle.length > 68 ? `${rawTitle.slice(0, 67)}…` : rawTitle;
 
-    const updated: AutomatonChatSession = {
+    const updated: AutomationChatSession = {
       id: chatId,
       title: sessionTitle,
       createdAt: prev?.createdAt ?? now,
@@ -290,7 +292,7 @@
     promptDraft = "";
   }
 
-  async function selectChatSession(session: AutomatonChatSession) {
+  async function selectChatSession(session: AutomationChatSession) {
     activeChatId = session.id;
     provider = session.provider;
     model = session.model;
@@ -300,11 +302,10 @@
       (t) => t.role === "assistant" && !t.error && (!t.tokens || t.tokens.length === 0),
     );
     if (needsLex) {
-      const { lexAutomatonMarkdown } = await import("./store.ts");
       turns = await Promise.all(
         session.turns.map(async (t) => {
           if (t.role === "assistant" && !t.error && (!t.tokens || t.tokens.length === 0)) {
-            return { ...t, tokens: await lexAutomatonMarkdown(t.content) };
+            return { ...t, tokens: await lexAutomationMarkdown(t.content) };
           }
           return t;
         }),
@@ -356,14 +357,14 @@
     }, 1600);
   }
 
-  function formatTurnQa(turn: AutomatonChatTurn): string {
+  function formatTurnQa(turn: AutomationChatTurn): string {
     const sections: string[] = [];
     if (turn.prompt) sections.push(`You:\n${turn.prompt}`);
     sections.push(`${title}:\n${turn.content}`);
     return sections.join("\n\n");
   }
 
-  function formatTurnFull(turn: AutomatonChatTurn): string {
+  function formatTurnFull(turn: AutomationChatTurn): string {
     const parts = [formatTurnQa(turn)];
     const metaBits: string[] = [];
     if (turn.durationMs && turn.durationMs > 0) metaBits.push(formatDuration(turn.durationMs));
@@ -395,12 +396,12 @@
     return parts.join("\n\n");
   }
 
-  async function copyTurn(turn: AutomatonChatTurn, mode: "qa" | "full") {
+  async function copyTurn(turn: AutomationChatTurn, mode: "qa" | "full") {
     const text = mode === "qa" ? formatTurnQa(turn) : formatTurnFull(turn);
     if (await writeClipboard(text)) flashCopied(`${turn.id}:${mode}`);
   }
 
-  async function copyChat(session: AutomatonChatSession) {
+  async function copyChat(session: AutomationChatSession) {
     if (await writeClipboard(formatChatSessionText(session, title))) {
       flashCopied(`chat:${session.id}`);
     }
@@ -412,7 +413,7 @@
       return;
     }
     if (turns.length === 0) return;
-    const tempSession: AutomatonChatSession = {
+    const tempSession: AutomationChatSession = {
       id: "active",
       title: turns[0]?.content.slice(0, 64) ?? `${title} Chat`,
       createdAt: Date.now(),
@@ -434,7 +435,7 @@
   async function copyToolSchema() {
     const payload = JSON.stringify(
       {
-        protocol: `WebMCP / @cosmkiwi/automaton (${namespace})`,
+        protocol: `WebMCP / @cosmkiwi/automation (${namespace})`,
         tools: toMcpToolDefinitions(tools),
       },
       null,
@@ -491,12 +492,7 @@
     persistActiveSession(chatId, turns, query);
 
     try {
-      const [{ runAutomatonTurn }, { lexAutomatonMarkdown }] = await Promise.all([
-        import("@cosmkiwi/automaton-core"),
-        import("./store.ts"),
-      ]);
-
-      const res = await runAutomatonTurn({
+      const res = await runAutomationTurn({
         provider,
         model,
         apiKey: apiKey.trim(),
@@ -537,7 +533,7 @@
         ? `Reached the maximum of ${maxIterations} tool steps before writing a final summary. Send "continue" or narrow the question to finish.`
         : "(Completed via tool calls.)";
       const finalReply = res.reply || fallbackReply;
-      const tokens = await lexAutomatonMarkdown(finalReply);
+      const tokens = await lexAutomationMarkdown(finalReply);
 
       turns = [
         ...turns,
@@ -604,11 +600,11 @@
   }
 </script>
 
-<section class="automaton-card" aria-label={title}>
-  <div class="automaton-bar">
+<section class="automation-card" aria-label={title}>
+  <div class="automation-bar">
     <button
       type="button"
-      class="automaton-toggle"
+      class="automation-toggle"
       aria-expanded={expanded}
       onclick={() => (expanded = !expanded)}
     >
@@ -670,7 +666,7 @@
   </div>
 
   {#if expanded}
-    <div class="automaton-body">
+    <div class="automation-body">
       {#if privateContext}
         <div class="privacy-banner" role="note">
           <strong>Private / Local Data Active:</strong> Prompts and tool outputs are sent directly to your selected provider.
@@ -698,7 +694,7 @@
               aria-label="LLM Provider"
               value={provider}
               onchange={(e) =>
-                switchProvider((e.currentTarget as HTMLSelectElement).value as AutomatonProviderId)}
+                switchProvider((e.currentTarget as HTMLSelectElement).value as AutomationProviderId)}
             >
               {#each ALL_PROVIDERS as p (p)}
                 <option value={p}>{PROVIDER_LABELS[p]}</option>
@@ -1061,7 +1057,7 @@
 
               {#if turn.role === "assistant" && !turn.error && turn.tokens && turn.tokens.length > 0}
                 <div class="turn-md">
-                  <AutomatonMarkdown tokens={turn.tokens} {allowedSchemes} {onLinkClick} />
+                  <AutomationMarkdown tokens={turn.tokens} {allowedSchemes} {onLinkClick} />
                 </div>
               {:else}
                 <div class="turn-text">{turn.content}</div>
@@ -1133,17 +1129,17 @@
 </section>
 
 <style>
-  .automaton-card {
-    border: 1px solid var(--automaton-border, rgba(129, 140, 248, 0.32));
+  .automation-card {
+    border: 1px solid var(--automation-border, rgba(129, 140, 248, 0.32));
     border-radius: 12px;
     background: var(
-      --automaton-bg,
+      --automation-bg,
       linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 27, 75, 0.45))
     );
     overflow: hidden;
   }
 
-  .automaton-bar {
+  .automation-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1152,19 +1148,19 @@
     padding: 9px 14px;
   }
 
-  .automaton-toggle {
+  .automation-toggle {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     border: none;
     background: transparent;
-    color: var(--automaton-heading, #f8fafc);
+    color: var(--automation-heading, #f8fafc);
     cursor: pointer;
     padding: 2px 0;
   }
 
   .spark {
-    color: var(--automaton-accent, #38bdf8);
+    color: var(--automation-accent, #38bdf8);
     font-size: 0.95rem;
   }
 
@@ -1239,7 +1235,7 @@
     color: #fca5a5;
   }
 
-  .automaton-body {
+  .automation-body {
     border-top: 1px solid rgba(148, 163, 184, 0.16);
     padding: 12px 14px;
     display: flex;
@@ -1452,7 +1448,7 @@
     background: rgba(15, 23, 42, 0.78);
     font-size: 0.78rem;
     line-height: 1.5;
-    color: var(--automaton-text, #e2e8f0);
+    color: var(--automation-text, #e2e8f0);
   }
 
   .turn.user {

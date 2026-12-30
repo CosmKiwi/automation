@@ -1,4 +1,4 @@
-import type { AutomatonHistoryMessage, AutomatonPruneOptions } from "./types.ts";
+import type { AutomationHistoryMessage, AutomationPruneOptions } from "./types.ts";
 
 export const DEFAULT_MAX_HISTORY_MESSAGES = 10;
 export const DEFAULT_MAX_PAYLOAD_CHARS = 4096;
@@ -70,9 +70,9 @@ export function compactPayload(
  * Never mutates the caller's input array.
  */
 export function pruneToolHistory(
-  history: readonly AutomatonHistoryMessage[],
-  options?: AutomatonPruneOptions,
-): AutomatonHistoryMessage[] {
+  history: readonly AutomationHistoryMessage[],
+  options?: AutomationPruneOptions,
+): AutomationHistoryMessage[] {
   const maxMessages = options?.maxMessages ?? DEFAULT_MAX_HISTORY_MESSAGES;
   const maxPayloadChars = options?.maxPayloadChars ?? DEFAULT_MAX_PAYLOAD_CHARS;
 

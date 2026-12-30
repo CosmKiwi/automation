@@ -1,4 +1,4 @@
-import type { AutomatonTool, AutomatonToolDescriptor, AutomatonToolResult } from "./types.ts";
+import type { AutomationTool, AutomationToolDescriptor, AutomationToolResult } from "./types.ts";
 
 interface WebMcpToolRegistration {
   name: string;
@@ -20,11 +20,11 @@ export interface WebMcpRegistrationHandle {
 }
 
 /**
- * Convert `AutomatonTool[]` into JSON-serializable MCP `tools/list` descriptors.
+ * Convert `AutomationTool[]` into JSON-serializable MCP `tools/list` descriptors.
  */
 export function toMcpToolDefinitions(
-  tools: readonly AutomatonTool<any>[],
-): AutomatonToolDescriptor[] {
+  tools: readonly AutomationTool<any>[],
+): AutomationToolDescriptor[] {
   return tools.map((t) => ({
     name: t.name,
     description: t.description,
@@ -34,14 +34,14 @@ export function toMcpToolDefinitions(
 
 /**
  * Uniform tool dispatcher for MCP JSON-RPC servers (Stdio / Streamable HTTP)
- * sharing the exact same `AutomatonTool[]` array as in-process and WebMCP surfaces.
+ * sharing the exact same `AutomationTool[]` array as in-process and WebMCP surfaces.
  */
 export async function handleMcpToolCall(
-  tools: readonly AutomatonTool<any>[],
+  tools: readonly AutomationTool<any>[],
   name: string,
   rawArgs: Record<string, unknown> = {},
   signal?: AbortSignal,
-): Promise<AutomatonToolResult> {
+): Promise<AutomationToolResult> {
   const tool = tools.find((t) => t.name === name);
   if (!tool) {
     return {
@@ -54,12 +54,12 @@ export async function handleMcpToolCall(
 }
 
 /**
- * Feature-detect `navigator.modelContext` (WebMCP) and register `AutomatonTool[]`
+ * Feature-detect `navigator.modelContext` (WebMCP) and register `AutomationTool[]`
  * so browser-native AI agents can call the exact same deterministic tools.
  * Safe no-op in Bun CLIs, Cloudflare Workers, and browsers without WebMCP.
  */
 export function registerWebMcpTools(
-  tools: readonly AutomatonTool<any>[],
+  tools: readonly AutomationTool<any>[],
   navigatorOverride?: { modelContext?: NavigatorModelContext },
 ): WebMcpRegistrationHandle {
   const nav =

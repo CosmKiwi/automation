@@ -22,7 +22,7 @@ export type CosmSchemaAdditive = "inclusive" | "exclusive" | "non_additive";
 
 /**
  * Unified CosmKiwi Semantic Schema Contract shared across `kea` templates,
- * published `schema_<hash>.json` artifacts, `wellies`, `prism`, and `@cosmkiwi/automaton`.
+ * published `schema_<hash>.json` artifacts, `wellies`, `prism`, and `@cosmkiwi/automation`.
  */
 export interface CosmSchemaField {
   column: string;

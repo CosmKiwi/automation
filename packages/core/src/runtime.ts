@@ -2,11 +2,11 @@ import { DEFAULT_MAX_ITERATIONS, extractFromChunks, mergeUsage } from "./chunks.
 import { DEFAULT_LOCALHOST_BASE_URL } from "./pricing.ts";
 import { compactPayload, pruneToolHistory } from "./prune.ts";
 import type {
-  AutomatonAdapterConfig,
-  AutomatonToolReceipt,
-  AutomatonTurnInput,
-  AutomatonTurnOutput,
-  AutomatonTurnUsage,
+  AutomationAdapterConfig,
+  AutomationToolReceipt,
+  AutomationTurnInput,
+  AutomationTurnOutput,
+  AutomationTurnUsage,
 } from "./types.ts";
 
 function nowMs(): number {
@@ -17,7 +17,7 @@ function isBrowserRuntime(): boolean {
   return typeof (globalThis as { window?: unknown }).window !== "undefined";
 }
 
-function emptyUsage(): AutomatonTurnUsage {
+function emptyUsage(): AutomationTurnUsage {
   return {
     inputTokens: 0,
     outputTokens: 0,
@@ -30,7 +30,7 @@ function emptyUsage(): AutomatonTurnUsage {
 function extractReplyPayload(
   reply: unknown,
   maxIterations: number,
-): { text: string; usage: AutomatonTurnUsage; hitMaxIterations: boolean } {
+): { text: string; usage: AutomationTurnUsage; hitMaxIterations: boolean } {
   let text = "";
   let usage = emptyUsage();
   let hitMaxIterations = false;
@@ -66,7 +66,7 @@ function extractReplyPayload(
  * Dynamically import ONLY the selected @tanstack/ai-* provider adapter so the
  * host application carries 0 bytes of AI SDK code on initial load.
  */
-export async function resolveAdapter(config: AutomatonAdapterConfig): Promise<unknown> {
+export async function resolveAdapter(config: AutomationAdapterConfig): Promise<unknown> {
   const { keyedAdapter } = await import("@tanstack/ai");
   const browserOpts = isBrowserRuntime() ? { dangerouslyAllowBrowser: true } : {};
 
@@ -128,7 +128,7 @@ function buildRepairPrompt(
   originalPrompt: string,
   draft: string,
   issues: readonly string[],
-  receipts: readonly AutomatonToolReceipt[],
+  receipts: readonly AutomationToolReceipt[],
 ): string {
   const receiptContext =
     receipts.length > 0
@@ -153,7 +153,7 @@ function buildRepairPrompt(
  * Lazy-loaded BYO-LLM agent turn powered by @tanstack/ai 1.x.
  * Runs identically in Browsers, Bun CLIs, and Cloudflare Workers.
  */
-export async function runAutomatonTurn(input: AutomatonTurnInput): Promise<AutomatonTurnOutput> {
+export async function runAutomationTurn(input: AutomationTurnInput): Promise<AutomationTurnOutput> {
   const startedAt = nowMs();
   const elapsedMs = () => Math.max(0, Math.round(nowMs() - startedAt));
   const maxIter = input.maxIterations ?? DEFAULT_MAX_ITERATIONS;
@@ -174,7 +174,7 @@ export async function runAutomatonTurn(input: AutomatonTurnInput): Promise<Autom
         privacy: input.privacy,
       });
 
-  const receipts: AutomatonToolReceipt[] = [];
+  const receipts: AutomationToolReceipt[] = [];
   const ai = input.chatRunner ? null : await import("@tanstack/ai");
 
   const tools =
@@ -240,18 +240,31 @@ export async function runAutomatonTurn(input: AutomatonTurnInput): Promise<Autom
     return await ai!.chat(opts as any);
   };
 
+  const roleModelOptions =
+    input.roleConfig?.temperature !== undefined
+      ? { modelOptions: { temperature: input.roleConfig.temperature } }
+      : {};
+  const roleReasoning =
+    input.roleConfig?.thinkingLevel !== undefined
+      ? {
+          reasoning:
+            input.roleConfig.thinkingLevel === "none"
+              ? "off"
+              : input.roleConfig.thinkingLevel,
+        }
+      : {};
+
   const baseChatOpts: Record<string, unknown> = {
     adapter,
-    threadId: input.threadId ?? "automaton",
+    threadId: input.threadId ?? "automation",
     messages,
     ...(systemPrompts.length > 0 ? { systemPrompts } : {}),
     ...(tools.length > 0 ? { tools } : {}),
     stream: false,
     abortController: input.abortController,
     ...(ai ? { agentLoopStrategy: ai.maxIterations(maxIter) } : { maxIterations: maxIter }),
-    ...(input.roleConfig?.temperature !== undefined
-      ? { temperature: input.roleConfig.temperature }
-      : {}),
+    ...roleModelOptions,
+    ...roleReasoning,
   };
 
   let rawReply: unknown;
@@ -303,14 +316,13 @@ export async function runAutomatonTurn(input: AutomatonTurnInput): Promise<Autom
         const repairPrompt = buildRepairPrompt(input.prompt, text, auditIssues, receipts);
         const repairRaw = await runChat({
           adapter,
-          threadId: `${input.threadId ?? "automaton"}-repair-${pass + 1}`,
+          threadId: `${input.threadId ?? "automation"}-repair-${pass + 1}`,
           messages: [{ role: "user", content: repairPrompt }],
           ...(systemPrompts.length > 0 ? { systemPrompts } : {}),
           stream: false,
           abortController: input.abortController,
-          ...(input.roleConfig?.temperature !== undefined
-            ? { temperature: input.roleConfig.temperature }
-            : {}),
+          ...roleModelOptions,
+          ...(input.roleConfig?.thinkingLevel !== undefined ? { reasoning: "low" } : {}),
         });
 
         const repairExtracted = extractReplyPayload(repairRaw, 1);

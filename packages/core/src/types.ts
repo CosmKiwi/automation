@@ -1,44 +1,44 @@
-export type AutomatonProviderId =
+export type AutomationProviderId =
   | "openrouter"
   | "gemini"
   | "openai"
   | "anthropic"
   | "localhost";
 
-export interface AutomatonToolJsonSchema {
+export interface AutomationToolJsonSchema {
   type: "object";
   properties: Record<string, unknown>;
   required?: string[];
   additionalProperties?: boolean;
 }
 
-export interface AutomatonToolResult {
+export interface AutomationToolResult {
   ok: boolean;
   summary: string;
   output: unknown;
 }
 
-export interface AutomatonToolContext {
+export interface AutomationToolContext {
   signal?: AbortSignal;
 }
 
-export interface AutomatonTool<TArgs = Record<string, unknown>> {
+export interface AutomationTool<TArgs = Record<string, unknown>> {
   name: string;
   description: string;
-  inputSchema: AutomatonToolJsonSchema;
+  inputSchema: AutomationToolJsonSchema;
   execute: (
     args: TArgs,
-    ctx: AutomatonToolContext,
-  ) => Promise<AutomatonToolResult> | AutomatonToolResult;
+    ctx: AutomationToolContext,
+  ) => Promise<AutomationToolResult> | AutomationToolResult;
 }
 
-export interface AutomatonToolDescriptor {
+export interface AutomationToolDescriptor {
   name: string;
   description: string;
-  inputSchema: AutomatonToolJsonSchema;
+  inputSchema: AutomationToolJsonSchema;
 }
 
-export interface AutomatonToolReceipt {
+export interface AutomationToolReceipt {
   id: string;
   tool: string;
   args: Record<string, unknown>;
@@ -48,7 +48,7 @@ export interface AutomatonToolReceipt {
   durationMs?: number;
 }
 
-export interface AutomatonTurnUsage {
+export interface AutomationTurnUsage {
   inputTokens: number;
   outputTokens: number;
   thinkingTokens: number;
@@ -62,7 +62,7 @@ export interface AutomatonTurnUsage {
   providerCostUsd?: number;
 }
 
-export interface AutomatonPrivacyOptions {
+export interface AutomationPrivacyOptions {
   /**
    * OpenRouter Zero-Data-Retention routing (`provider: { dataCollection: "deny", zdr: true }`).
    * Ignored for non-OpenRouter providers.
@@ -70,12 +70,12 @@ export interface AutomatonPrivacyOptions {
   zdr?: boolean;
 }
 
-export interface AutomatonHistoryMessage {
+export interface AutomationHistoryMessage {
   role: "user" | "assistant";
   content: string;
 }
 
-export interface AutomatonPruneOptions {
+export interface AutomationPruneOptions {
   /** Keep at most this many prior messages before the current prompt (default 10). */
   maxMessages?: number;
   /** Compact prior messages whose length exceeds this many characters (default 4096). */
@@ -84,13 +84,13 @@ export interface AutomatonPruneOptions {
   summarize?: (raw: string, meta?: { role?: string; toolName?: string }) => string;
 }
 
-export interface AutomatonRoleConfig {
+export interface AutomationRoleConfig {
   role?: "tool" | "decision" | "synthesis" | string;
   temperature?: number;
   thinkingLevel?: "none" | "low" | "medium" | "high";
 }
 
-export interface AutomatonRoleTelemetry {
+export interface AutomationRoleTelemetry {
   role: string;
   modelId: string;
   inputTokens: number;
@@ -100,44 +100,44 @@ export interface AutomatonRoleTelemetry {
   costUsd: number;
 }
 
-export type AutomatonVerifyDraftFn = (
+export type AutomationVerifyDraftFn = (
   draft: string,
-  receipts: AutomatonToolReceipt[],
+  receipts: AutomationToolReceipt[],
 ) => string[] | Promise<string[]>;
 
-export interface AutomatonAdapterConfig {
-  provider: AutomatonProviderId;
+export interface AutomationAdapterConfig {
+  provider: AutomationProviderId;
   model: string;
   apiKey: string;
   /** OpenAI-compatible base URL for `localhost` (default `http://localhost:11434/v1`). */
   baseUrl?: string;
-  privacy?: AutomatonPrivacyOptions;
+  privacy?: AutomationPrivacyOptions;
 }
 
-export interface AutomatonTurnInput extends AutomatonAdapterConfig {
+export interface AutomationTurnInput extends AutomationAdapterConfig {
   systemPrompt?: string;
   systemPrompts?: string[];
   prompt: string;
-  history?: AutomatonHistoryMessage[];
-  tools?: readonly AutomatonTool<any>[];
+  history?: AutomationHistoryMessage[];
+  tools?: readonly AutomationTool<any>[];
   threadId?: string;
   maxIterations?: number;
   abortController?: AbortController;
-  prune?: AutomatonPruneOptions;
-  verifyDraft?: AutomatonVerifyDraftFn;
+  prune?: AutomationPruneOptions;
+  verifyDraft?: AutomationVerifyDraftFn;
   /** Number of automatic repair passes when `verifyDraft` returns issues (default 1). */
   maxRepairPasses?: number;
-  roleConfig?: AutomatonRoleConfig;
+  roleConfig?: AutomationRoleConfig;
   /** Optional adapter factory override for offline tests or custom adapters. */
-  adapterFactory?: (config: AutomatonAdapterConfig) => Promise<unknown> | unknown;
+  adapterFactory?: (config: AutomationAdapterConfig) => Promise<unknown> | unknown;
   /** Optional chat runner override for offline deterministic testing. */
   chatRunner?: (options: Record<string, unknown>) => Promise<unknown>;
 }
 
-export interface AutomatonTurnOutput {
+export interface AutomationTurnOutput {
   reply: string;
-  receipts: AutomatonToolReceipt[];
-  usage: AutomatonTurnUsage;
+  receipts: AutomationToolReceipt[];
+  usage: AutomationTurnUsage;
   hitMaxIterations: boolean;
   durationMs: number;
   cancelled?: boolean;

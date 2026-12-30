@@ -1,5 +1,5 @@
 import { inferThinkingIncludedInOutput } from "./chunks.ts";
-import type { AutomatonProviderId, AutomatonTurnUsage } from "./types.ts";
+import type { AutomationProviderId, AutomationTurnUsage } from "./types.ts";
 
 export interface ScheduledModelRate {
   /** Inclusive YYYY-MM-DD (UTC) */
@@ -12,7 +12,7 @@ export interface ScheduledModelRate {
   outputPer1M: number;
 }
 
-export interface AutomatonModelConfig {
+export interface AutomationModelConfig {
   id: string;
   label: string;
   /** USD per 1,000,000 input tokens */
@@ -23,9 +23,9 @@ export interface AutomatonModelConfig {
   schedules?: ScheduledModelRate[];
 }
 
-export type AutomatonModelCatalog = Record<AutomatonProviderId, AutomatonModelConfig[]>;
+export type AutomationModelCatalog = Record<AutomationProviderId, AutomationModelConfig[]>;
 
-export const ALL_PROVIDERS: readonly AutomatonProviderId[] = [
+export const ALL_PROVIDERS: readonly AutomationProviderId[] = [
   "openrouter",
   "gemini",
   "openai",
@@ -33,7 +33,7 @@ export const ALL_PROVIDERS: readonly AutomatonProviderId[] = [
   "localhost",
 ] as const;
 
-export const PROVIDER_LABELS: Record<AutomatonProviderId, string> = {
+export const PROVIDER_LABELS: Record<AutomationProviderId, string> = {
   openrouter: "OpenRouter",
   gemini: "Google Gemini",
   openai: "OpenAI",
@@ -43,7 +43,7 @@ export const PROVIDER_LABELS: Record<AutomatonProviderId, string> = {
 
 export const DEFAULT_LOCALHOST_BASE_URL = "http://localhost:11434/v1";
 
-export const DEFAULT_MODEL_CATALOG: AutomatonModelCatalog = {
+export const DEFAULT_MODEL_CATALOG: AutomationModelCatalog = {
   openrouter: [
     { id: "meta/muse-glimmer-1.5", label: "meta/muse-glimmer-1.5", inputPer1M: 0.4, outputPer1M: 1.6 },
     { id: "meta/muse-ember-1.1", label: "meta/muse-ember-1.1", inputPer1M: 0.2, outputPer1M: 0.8 },
@@ -91,7 +91,7 @@ export const DEFAULT_MODEL_CATALOG: AutomatonModelCatalog = {
   ],
 };
 
-export function cloneDefaultCatalog(): AutomatonModelCatalog {
+export function cloneDefaultCatalog(): AutomationModelCatalog {
   return {
     openrouter: DEFAULT_MODEL_CATALOG.openrouter.map((m) => ({
       ...m,
@@ -114,7 +114,7 @@ export function cloneDefaultCatalog(): AutomatonModelCatalog {
 }
 
 export function resolveModelRate(
-  modelConfig: AutomatonModelConfig,
+  modelConfig: AutomationModelConfig,
   asOf: Date = new Date(),
 ): { inputPer1M: number; outputPer1M: number } {
   if (!modelConfig.schedules || modelConfig.schedules.length === 0) {
@@ -135,9 +135,9 @@ export function resolveModelRate(
 
 export function findModelConfig(
   modelId: string,
-  catalog: AutomatonModelCatalog = DEFAULT_MODEL_CATALOG,
-  provider?: AutomatonProviderId,
-): AutomatonModelConfig | undefined {
+  catalog: AutomationModelCatalog = DEFAULT_MODEL_CATALOG,
+  provider?: AutomationProviderId,
+): AutomationModelConfig | undefined {
   const normalized = modelId.toLowerCase().trim();
   const providers = provider ? [provider] : ALL_PROVIDERS;
   for (const p of providers) {
@@ -158,8 +158,8 @@ export function findModelConfig(
  *    `thinkingTokens` at the output rate ONLY when not already folded into `outputTokens`.
  */
 export function computeTurnCostUsd(
-  usage: AutomatonTurnUsage,
-  modelConfig: AutomatonModelConfig | undefined,
+  usage: AutomationTurnUsage,
+  modelConfig: AutomationModelConfig | undefined,
   asOf: Date = new Date(),
 ): number {
   if (

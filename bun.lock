@@ -10,7 +10,7 @@
       },
     },
     "packages/core": {
-      "name": "@cosmkiwi/automaton-core",
+      "name": "@cosmkiwi/automation-core",
       "version": "0.1.0",
       "dependencies": {
         "@tanstack/ai": "^1.16.0",
@@ -21,16 +21,16 @@
       },
     },
     "packages/svelte": {
-      "name": "@cosmkiwi/automaton-svelte",
+      "name": "@cosmkiwi/automation-svelte",
       "version": "0.1.0",
       "dependencies": {
-        "@cosmkiwi/automaton-core": "workspace:*",
         "marked": "^18.4.5",
       },
       "devDependencies": {
         "svelte": "^5.30.0",
       },
       "peerDependencies": {
+        "@cosmkiwi/automation-core": "^0.1.0",
         "svelte": "^5.20.0",
       },
     },
@@ -44,9 +44,9 @@
 
     "@cfworker/json-schema": ["@cfworker/json-schema@4.3.0", "", {}, "sha512-gyeZrdL/ws6EwxWq1EOhb07wE2xVRmkBwIb1DgF+gAgXHHMFqJFf2xVy3byqRid3X80t+19elJ0h5TX4ZfFLJg=="],
 
-    "@cosmkiwi/automaton-core": ["@cosmkiwi/automaton-core@workspace:packages/core"],
+    "@cosmkiwi/automation-core": ["@cosmkiwi/automation-core@workspace:packages/core"],
 
-    "@cosmkiwi/automaton-svelte": ["@cosmkiwi/automaton-svelte@workspace:packages/svelte"],
+    "@cosmkiwi/automation-svelte": ["@cosmkiwi/automation-svelte@workspace:packages/svelte"],
 
     "@google/genai": ["@google/genai@2.32.0", "", { "dependencies": { "google-auth-library": "^10.3.0", "p-retry": "^4.6.2", "protobufjs": "^7.5.4", "ws": "^8.18.0" }, "peerDependencies": { "@modelcontextprotocol/sdk": "^1.25.2" }, "optionalPeers": ["@modelcontextprotocol/sdk"], "hasInstallScript": true }, "sha512-60c79uXpR0a47bmGqDxbXEBuQUalNmwo5mx5kqb91jIW4FoqpsLSt86DeVhRhtH5+s/16Wqxt3sXzFQn2U1OHQ=="],
 

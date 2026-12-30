@@ -1,4 +1,4 @@
-import type { AutomatonTurnUsage } from "./types.ts";
+import type { AutomationTurnUsage } from "./types.ts";
 
 export const DEFAULT_MAX_ITERATIONS = 10;
 
@@ -93,7 +93,7 @@ export function extractFromChunks(
   maxIterations: number = DEFAULT_MAX_ITERATIONS,
 ): {
   text: string | null;
-  usage: AutomatonTurnUsage;
+  usage: AutomationTurnUsage;
   hitMaxIterations: boolean;
 } {
   const segments: string[] = [];
@@ -231,7 +231,7 @@ export function extractFromChunks(
   };
 }
 
-export function mergeUsage(a: AutomatonTurnUsage, b: AutomatonTurnUsage): AutomatonTurnUsage {
+export function mergeUsage(a: AutomationTurnUsage, b: AutomationTurnUsage): AutomationTurnUsage {
   const inputTokens = a.inputTokens + b.inputTokens;
   const outputTokens = a.outputTokens + b.outputTokens;
   const thinkingTokens = a.thinkingTokens + b.thinkingTokens;

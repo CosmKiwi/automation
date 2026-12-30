@@ -3,21 +3,21 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   formatChatSessionText,
-  lexAutomatonMarkdown,
+  lexAutomationMarkdown,
   serializeChatSessions,
-  type AutomatonChatSession,
+  type AutomationChatSession,
 } from "./store.ts";
 
-describe("@cosmkiwi/automaton-svelte store & lazy markdown", () => {
-  test("lexAutomatonMarkdown lazily parses GFM markdown into tokens", async () => {
-    const tokens = await lexAutomatonMarkdown("## Summary\n\n- **Total:** `42 km`");
+describe("@cosmkiwi/automation-svelte store & lazy markdown", () => {
+  test("lexAutomationMarkdown lazily parses GFM markdown into tokens", async () => {
+    const tokens = await lexAutomationMarkdown("## Summary\n\n- **Total:** `42 km`");
     expect(tokens.length).toBeGreaterThan(0);
     expect(tokens[0]!.type).toBe("heading");
   });
 
   test("serializeChatSessions strips transient Markdown AST tokens", async () => {
-    const tokens = await lexAutomatonMarkdown("Hello **world**");
-    const session: AutomatonChatSession = {
+    const tokens = await lexAutomationMarkdown("Hello **world**");
+    const session: AutomationChatSession = {
       id: "s1",
       title: "Test Chat",
       createdAt: 1000,
@@ -69,8 +69,8 @@ describe("@cosmkiwi/automaton-svelte store & lazy markdown", () => {
       join(import.meta.dir, "../../core/src/webmcp.ts"),
       join(import.meta.dir, "index.ts"),
       join(import.meta.dir, "store.ts"),
-      join(import.meta.dir, "AutomatonPanel.svelte"),
-      join(import.meta.dir, "AutomatonMarkdown.svelte"),
+      join(import.meta.dir, "AutomationPanel.svelte"),
+      join(import.meta.dir, "AutomationMarkdown.svelte"),
     ];
 
     const forbiddenStaticImport = /^\s*import\s+(?!type\b).*["'](@tanstack\/ai[^"']*|marked)["']/m;

@@ -4,22 +4,22 @@ import {
   cloneDefaultCatalog,
   formatDuration,
   formatUsd,
-  type AutomatonModelCatalog,
-  type AutomatonProviderId,
-  type AutomatonToolReceipt,
-  type AutomatonTurnUsage,
-} from "@cosmkiwi/automaton-core";
+  type AutomationModelCatalog,
+  type AutomationProviderId,
+  type AutomationToolReceipt,
+  type AutomationTurnUsage,
+} from "@cosmkiwi/automation-core";
 import type { Token } from "marked";
 
-export type AutomatonMarkdownToken = Token;
+export type AutomationMarkdownToken = Token;
 
-export interface AutomatonChatTurn {
+export interface AutomationChatTurn {
   id: string;
   role: "user" | "assistant";
   content: string;
-  tokens?: AutomatonMarkdownToken[];
+  tokens?: AutomationMarkdownToken[];
   prompt?: string;
-  receipts?: AutomatonToolReceipt[];
+  receipts?: AutomationToolReceipt[];
   error?: boolean;
   cancelled?: boolean;
   hitMaxIterations?: boolean;
@@ -27,17 +27,17 @@ export interface AutomatonChatTurn {
   auditIssues?: string[];
   model?: string;
   durationMs?: number;
-  usage?: AutomatonTurnUsage & { costUsd: number };
+  usage?: AutomationTurnUsage & { costUsd: number };
 }
 
-export interface AutomatonChatSession {
+export interface AutomationChatSession {
   id: string;
   title: string;
   createdAt: number;
   updatedAt: number;
-  provider: AutomatonProviderId;
+  provider: AutomationProviderId;
   model: string;
-  turns: AutomatonChatTurn[];
+  turns: AutomationChatTurn[];
   totalInputTokens: number;
   totalOutputTokens: number;
   totalThinkingTokens?: number;
@@ -45,8 +45,8 @@ export interface AutomatonChatSession {
   totalDurationMs?: number;
 }
 
-export interface AutomatonByokSessionConfig {
-  provider: AutomatonProviderId;
+export interface AutomationByokSessionConfig {
+  provider: AutomationProviderId;
   model: string;
   apiKey: string;
   baseUrl?: string;
@@ -59,20 +59,20 @@ export const MAX_SAVED_CHATS = 40;
  * Strictly lazy-load `marked` only when lexing an assistant response or hydrating a saved session.
  * Guarantees 0 bytes of Markdown parser code on initial app load.
  */
-export async function lexAutomatonMarkdown(text: string): Promise<AutomatonMarkdownToken[]> {
+export async function lexAutomationMarkdown(text: string): Promise<AutomationMarkdownToken[]> {
   if (!text) return [];
   const { Lexer } = await import("marked");
   return Lexer.lex(text, { gfm: true, breaks: false });
 }
 
-export interface AutomatonStorage {
-  loadByokConfig(): Partial<AutomatonByokSessionConfig> | null;
-  saveByokConfig(cfg: AutomatonByokSessionConfig): void;
+export interface AutomationStorage {
+  loadByokConfig(): Partial<AutomationByokSessionConfig> | null;
+  saveByokConfig(cfg: AutomationByokSessionConfig): void;
   clearByokConfig(): void;
-  loadModelCatalog(): AutomatonModelCatalog;
-  saveModelCatalog(catalog: AutomatonModelCatalog): void;
-  loadChatSessions(): AutomatonChatSession[];
-  saveChatSessions(sessions: AutomatonChatSession[]): void;
+  loadModelCatalog(): AutomationModelCatalog;
+  saveModelCatalog(catalog: AutomationModelCatalog): void;
+  loadChatSessions(): AutomationChatSession[];
+  saveChatSessions(sessions: AutomationChatSession[]): void;
 }
 
 /**
@@ -80,19 +80,19 @@ export interface AutomatonStorage {
  * origin (e.g. `cosm.kiwi/prism/`, `cosm.kiwi/nz-weather/`, `cosm.kiwi/hansard/`)
  * never collide on BYOK configs, model catalogs, or chat histories.
  */
-export function createAutomatonStorage(namespace: string): AutomatonStorage {
-  const safeNs = namespace.trim().replace(/[^a-zA-Z0-9_-]/g, "_") || "automaton";
+export function createAutomationStorage(namespace: string): AutomationStorage {
+  const safeNs = namespace.trim().replace(/[^a-zA-Z0-9_-]/g, "_") || "automation";
   const byokKey = `${safeNs}_byok_config_v1`;
   const modelsKey = `${safeNs}_models_v1`;
   const chatsKey = `${safeNs}_chats_v1`;
 
   return {
-    loadByokConfig(): Partial<AutomatonByokSessionConfig> | null {
+    loadByokConfig(): Partial<AutomationByokSessionConfig> | null {
       if (typeof window === "undefined") return null;
       try {
         const raw = window.sessionStorage.getItem(byokKey);
         if (!raw) return null;
-        const parsed = JSON.parse(raw) as Partial<AutomatonByokSessionConfig>;
+        const parsed = JSON.parse(raw) as Partial<AutomationByokSessionConfig>;
         return {
           ...(parsed.provider && ALL_PROVIDERS.includes(parsed.provider)
             ? { provider: parsed.provider }
@@ -107,7 +107,7 @@ export function createAutomatonStorage(namespace: string): AutomatonStorage {
       }
     },
 
-    saveByokConfig(cfg: AutomatonByokSessionConfig): void {
+    saveByokConfig(cfg: AutomationByokSessionConfig): void {
       if (typeof window === "undefined") return;
       try {
         window.sessionStorage.setItem(
@@ -134,13 +134,13 @@ export function createAutomatonStorage(namespace: string): AutomatonStorage {
       }
     },
 
-    loadModelCatalog(): AutomatonModelCatalog {
+    loadModelCatalog(): AutomationModelCatalog {
       const defaults = cloneDefaultCatalog();
       if (typeof window === "undefined") return defaults;
       try {
         const raw = window.localStorage.getItem(modelsKey);
         if (!raw) return defaults;
-        const parsed = JSON.parse(raw) as Partial<AutomatonModelCatalog>;
+        const parsed = JSON.parse(raw) as Partial<AutomationModelCatalog>;
         for (const p of ALL_PROVIDERS) {
           const list = parsed[p];
           if (Array.isArray(list) && list.length > 0) {
@@ -166,7 +166,7 @@ export function createAutomatonStorage(namespace: string): AutomatonStorage {
       return defaults;
     },
 
-    saveModelCatalog(catalog: AutomatonModelCatalog): void {
+    saveModelCatalog(catalog: AutomationModelCatalog): void {
       if (typeof window === "undefined") return;
       try {
         window.localStorage.setItem(modelsKey, JSON.stringify(catalog));
@@ -175,7 +175,7 @@ export function createAutomatonStorage(namespace: string): AutomatonStorage {
       }
     },
 
-    loadChatSessions(): AutomatonChatSession[] {
+    loadChatSessions(): AutomationChatSession[] {
       if (typeof window === "undefined") return [];
       try {
         const raw = window.localStorage.getItem(chatsKey);
@@ -184,13 +184,13 @@ export function createAutomatonStorage(namespace: string): AutomatonStorage {
         if (!Array.isArray(parsed)) return [];
         return parsed
           .filter((s) => s && typeof s.id === "string" && Array.isArray(s.turns))
-          .slice(0, MAX_SAVED_CHATS) as AutomatonChatSession[];
+          .slice(0, MAX_SAVED_CHATS) as AutomationChatSession[];
       } catch {
         return [];
       }
     },
 
-    saveChatSessions(sessions: AutomatonChatSession[]): void {
+    saveChatSessions(sessions: AutomationChatSession[]): void {
       if (typeof window === "undefined") return;
       try {
         // Strip transient parsed Markdown AST tokens before persisting to keep localStorage compact
@@ -204,8 +204,8 @@ export function createAutomatonStorage(namespace: string): AutomatonStorage {
 }
 
 export function serializeChatSessions(
-  sessions: readonly AutomatonChatSession[],
-): AutomatonChatSession[] {
+  sessions: readonly AutomationChatSession[],
+): AutomationChatSession[] {
   return sessions.slice(0, MAX_SAVED_CHATS).map((s) => ({
     ...s,
     turns: s.turns.map(({ tokens: _t, ...rest }) => rest),
@@ -213,8 +213,8 @@ export function serializeChatSessions(
 }
 
 export function formatChatSessionText(
-  session: AutomatonChatSession,
-  assistantLabel: string = "Automaton",
+  session: AutomationChatSession,
+  assistantLabel: string = "Automation",
 ): string {
   const thinkingPart =
     session.totalThinkingTokens && session.totalThinkingTokens > 0

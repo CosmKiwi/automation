@@ -17,8 +17,8 @@ export {
   formatTokens,
   formatUsd,
   resolveModelRate,
-  type AutomatonModelCatalog,
-  type AutomatonModelConfig,
+  type AutomationModelCatalog,
+  type AutomationModelConfig,
   type ScheduledModelRate,
 } from "./pricing.ts";
 
@@ -29,7 +29,7 @@ export {
   pruneToolHistory,
 } from "./prune.ts";
 
-export { resolveAdapter, runAutomatonTurn } from "./runtime.ts";
+export { resolveAdapter, runAutomationTurn } from "./runtime.ts";
 
 export {
   formatSchemaForPrompt,
@@ -49,21 +49,21 @@ export {
 } from "./webmcp.ts";
 
 export type {
-  AutomatonAdapterConfig,
-  AutomatonHistoryMessage,
-  AutomatonPrivacyOptions,
-  AutomatonProviderId,
-  AutomatonPruneOptions,
-  AutomatonRoleConfig,
-  AutomatonRoleTelemetry,
-  AutomatonTool,
-  AutomatonToolContext,
-  AutomatonToolDescriptor,
-  AutomatonToolJsonSchema,
-  AutomatonToolReceipt,
-  AutomatonToolResult,
-  AutomatonTurnInput,
-  AutomatonTurnOutput,
-  AutomatonTurnUsage,
-  AutomatonVerifyDraftFn,
+  AutomationAdapterConfig,
+  AutomationHistoryMessage,
+  AutomationPrivacyOptions,
+  AutomationProviderId,
+  AutomationPruneOptions,
+  AutomationRoleConfig,
+  AutomationRoleTelemetry,
+  AutomationTool,
+  AutomationToolContext,
+  AutomationToolDescriptor,
+  AutomationToolJsonSchema,
+  AutomationToolReceipt,
+  AutomationToolResult,
+  AutomationTurnInput,
+  AutomationTurnOutput,
+  AutomationTurnUsage,
+  AutomationVerifyDraftFn,
 } from "./types.ts";
