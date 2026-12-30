@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@cosmkiwi/automaton-monorepo",
+      "name": "@cosmkiwi/automation-monorepo",
       "devDependencies": {
         "@types/bun": "^1.2.15",
         "typescript": "^5.8.3",
