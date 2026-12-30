@@ -12,10 +12,10 @@
     }
   },
   "dependencies": {
-    "@cosmkiwi/automaton-core": "workspace:*",
     "marked": "^18.4.5"
   },
   "peerDependencies": {
+    "@cosmkiwi/automaton-core": "^0.1.0",
     "svelte": "^5.20.0"
   },
   "devDependencies": {
