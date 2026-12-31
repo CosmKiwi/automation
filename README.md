@@ -1,11 +1,31 @@
 # `@cosmkiwi/automation`
 
-Lean, zero-lock-in BYO-LLM agent runtime, deterministic tool contract, WebMCP/MCP bridge, and unified CosmKiwi semantic schema built on **`@tanstack/ai` 1.x**.
+[![CI](https://github.com/CosmKiwi/automation/actions/workflows/ci.yml/badge.svg)](https://github.com/CosmKiwi/automation/actions/workflows/ci.yml)
+[![npm core](https://img.shields.io/npm/v/%40cosmkiwi%2Fautomation-core?label=%40cosmkiwi%2Fautomation-core&color=0ea5e9)](https://www.npmjs.com/package/@cosmkiwi/automation-core)
+[![npm svelte](https://img.shields.io/npm/v/%40cosmkiwi%2Fautomation-svelte?label=%40cosmkiwi%2Fautomation-svelte&color=f97316)](https://www.npmjs.com/package/@cosmkiwi/automation-svelte)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-- **Zero Bytes on Initial Load:** Provider SDKs (`@tanstack/ai-*`) and `marked` are strictly dynamically `import()`ed only when a user invokes a turn or hydrates saved chat history.
-- **One Runtime Everywhere:** `@cosmkiwi/automation-core` compiles with `lib: ["ES2022"]` — 100% DOM-free, running identically in **Browsers**, **Web Workers**, **Bun CLIs**, **Node.js**, and **Cloudflare Workers**.
-- **One Tool Registry → Three Surfaces:** Define `AutomationTool[]` once; run **in-process**, expose via **MCP**, or register with browser-native **WebMCP** (`navigator.modelContext`).
+> [!WARNING]
+> **Experimental / Early Preview (`0.x`):** APIs may change before `1.0`. This is an independent community project built on `@tanstack/ai` and is not affiliated with or endorsed by TanStack.
+
+A portable, provider-independent BYO-LLM automation runtime with a unified tool contract across in-process, MCP, and WebMCP execution, plus the unified CosmKiwi semantic schema — built on **`@tanstack/ai` 1.x**.
+
+- **Zero Optional Dependency Overhead:** Provider SDKs (`@tanstack/ai-*`) and `marked` are strictly dynamically `import()`ed only when a user invokes a turn or hydrates saved chat history (0 bytes in the initial entry bundle).
+- **Portable Zero-DOM Core:** `@cosmkiwi/automation-core` compiles with `lib: ["ES2022"]` — 100% DOM-free, designed to run across **Browsers**, **Web Workers**, **Bun CLIs**, **Node.js**, and **Cloudflare Workers**.
+- **One Tool Contract → Three Surfaces:** Define `AutomationTool[]` once; execute **in-process**, expose **MCP-compatible tool definitions & call dispatch** (`toMcpToolDefinitions` / `handleMcpToolCall` — bring your own MCP server/transport), or register with browser-native **WebMCP** (`navigator.modelContext`) as progressive enhancement with automatic feature detection and graceful fallback.
 - **Privacy & Grounding First:** BYOK keys stay in memory / `sessionStorage`, OpenRouter **Strict Privacy (ZDR)** routes with `provider: { dataCollection: "deny", zdr: true }`, and `localhost` connects directly to Ollama / LM Studio via `/v1/chat/completions`.
+
+---
+
+## Runtime Compatibility (`v0.1.0`)
+
+| Environment | `v0.1.0` Status |
+| :--- | :--- |
+| **Browser** (Svelte 5 / Vite) | Dogfooded in production builds (`@cosmkiwi/prism`) |
+| **Bun CLI / Server** | Dogfooded in production workflows (`@cosmkiwi/kea`) |
+| **Node.js (ESM)** | Compiled `dist/*.js` + `.d.ts`, DOM-free (`lib: ["ES2022"]`) — verify independently |
+| **Web Workers** | DOM-free (`lib: ["ES2022"]`) — verify independently |
+| **Cloudflare Workers** | DOM-free (`lib: ["ES2022"]`) — verify independently |
 
 ---
 
@@ -18,7 +38,9 @@ Lean, zero-lock-in BYO-LLM agent runtime, deterministic tool contract, WebMCP/MC
 
 ---
 
-## Quickstart — Core (Bun / Node / Browser / Worker)
+## Quickstart — Core (Bun / Node.js)
+
+*(In browsers or Workers, pass `apiKey` from your app's BYOK input/storage instead of `process.env`.)*
 
 ```ts
 import { runAutomationTurn, type AutomationTool } from "@cosmkiwi/automation-core";
@@ -86,7 +108,7 @@ console.log(res.reply, res.costUsd, res.costSource);
 | :--- | :--- |
 | **0 bytes of `@tanstack/ai*` or `marked` on initial load** (verified by static import guard test & production bundle checks). | Does **not** host a server proxy or manage API keys server-side (BYOK stays client-side or in your CLI env). |
 | **100% DOM-free core** (`@cosmkiwi/automation-core` compiles with `lib: ["ES2022"]`). | Does **not** replace provider-side rate limits or CORS settings (e.g. Ollama browser calls require `OLLAMA_ORIGINS`). |
-| **Zero `{@html}` in `<AutomationMarkdown>`** — renders `marked` tokens recursively with strict `allowedSchemes` + safe `#anchor` filtering. | Does **not** guarantee LLM factual accuracy without deterministic tools and a domain-specific `verifyDraft()` hook. |
+| **Zero `{@html}` in `<AutomationMarkdown>`** — renders `marked` tokens recursively with strict `allowedSchemes` + safe `#anchor` filtering. | `verifyDraft()` provides **application-defined validation**, not a general guarantee of factual correctness. If 1-shot repair still fails, the repaired text (or original draft if repair is empty) is returned alongside `auditIssues[]` and `repaired?: boolean` so callers can inspect verification status explicitly. |
 | **Anti-double-billing for reasoning tokens** (`thinkingIncludedInOutput` prevents double-counting folded OpenAI/OpenRouter reasoning tokens while billing separate Gemini `thoughtsTokenCount`). | Estimated costs (`costSource: "estimated"`) depend on catalog rates when a provider omits exact billing (`providerCostUsd`). |
 | **OpenRouter ZDR wire fidelity** (`dataCollection: "deny", zdr: true` verified against `@tanstack/ai-openrouter`'s wire remap table). | ZDR enforcement depends on OpenRouter routing to ZDR-eligible upstream endpoints for the chosen model. |
 

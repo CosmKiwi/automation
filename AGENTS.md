@@ -6,6 +6,7 @@
 - **OpenRouter ZDR Wire Format:** `@tanstack/ai-openrouter` remaps camelCase `provider: { dataCollection: "deny", zdr: true }` in `defaultModelOptions` to wire `data_collection: "deny", zdr: true`. Never revert to `data_collection` in TS options.
 - **Anti-Double-Billing & `costSource`:** Always preserve `thinkingIncludedInOutput` inference in `chunks.ts` and `pricing.ts` so OpenAI/OpenRouter folded reasoning tokens are never billed twice while Gemini separate `thoughtsTokenCount` is billed at the output rate. Always return explicit `costSource: "provider" | "estimated" | "unknown"` on `AutomationTurnResult`.
 - **No `{@html}`:** `AutomationMarkdown.svelte` MUST render `marked` tokens recursively with zero `{@html}` and strict `allowedSchemes` / safe `#anchor` filtering.
+- **Cross-Surface Tool Contract Compatibility:** Any change to `AutomationTool` MUST be tested across all three surfaces — in-process execution (`runAutomationTurn`), MCP helpers (`toMcpToolDefinitions` / `handleMcpToolCall`), and WebMCP registration (`registerWebMcpTools`).
 - **Clean npm Tarballs:** Never publish `*.test.ts` files. Keep `files` whitelists strict in both `packages/core/package.json` and `packages/svelte/package.json`.
 
 ## Verification Gates

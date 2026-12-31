@@ -4,7 +4,7 @@
 - [x] Extract `@cosmkiwi/automation-core` (zero-DOM runtime, chunks, anti-double-billing pricing, `pruneToolHistory`, `verifyDraft` 1-shot repair, WebMCP/MCP helpers, `CosmSchemaField`).
 - [x] Extract `@cosmkiwi/automation-svelte` (`<AutomationPanel>`, `<AutomationMarkdown>`, namespaced storage, ZDR & `localhost` UX).
 - [x] Dogfood #1 (Browser): Migrate `@cosmkiwi/prism` onto `@cosmkiwi/automation` and verify 0 bytes of `@tanstack/ai*` and `marked` in the initial entry bundle.
-- [ ] Dogfood #2 (Bun CLI): Wire `@cosmkiwi/automation-core` + `CosmSchemaField` into `kea` for AI-assisted ArcGIS schema discovery and drift healing.
+- [x] Dogfood #2 (Bun CLI): Wire `@cosmkiwi/automation-core` + `CosmSchemaField` into `kea` for AI-assisted ArcGIS schema discovery and drift healing.
 - [ ] Publish `@cosmkiwi/automation-core@0.1.0` and `@cosmkiwi/automation-svelte@0.1.0` to npm.
 
 ## `v0.2.0` — Forensic Pipelines & Consumer MCP
