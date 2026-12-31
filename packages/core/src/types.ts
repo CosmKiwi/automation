@@ -134,13 +134,19 @@ export interface AutomationTurnInput extends AutomationAdapterConfig {
   chatRunner?: (options: Record<string, unknown>) => Promise<unknown>;
 }
 
+export type AutomationCostSource = "provider" | "estimated" | "unknown";
+
 export interface AutomationTurnOutput {
   reply: string;
   receipts: AutomationToolReceipt[];
   usage: AutomationTurnUsage;
+  costUsd: number;
+  costSource: AutomationCostSource;
   hitMaxIterations: boolean;
   durationMs: number;
   cancelled?: boolean;
   auditIssues?: string[];
   repaired?: boolean;
 }
+
+export type AutomationTurnResult = AutomationTurnOutput;

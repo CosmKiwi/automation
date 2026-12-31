@@ -11,6 +11,7 @@ export {
   DEFAULT_MODEL_CATALOG,
   PROVIDER_LABELS,
   cloneDefaultCatalog,
+  computeTurnCost,
   computeTurnCostUsd,
   findModelConfig,
   formatDuration,
@@ -50,6 +51,7 @@ export {
 
 export type {
   AutomationAdapterConfig,
+  AutomationCostSource,
   AutomationHistoryMessage,
   AutomationPrivacyOptions,
   AutomationProviderId,
@@ -64,6 +66,7 @@ export type {
   AutomationToolResult,
   AutomationTurnInput,
   AutomationTurnOutput,
+  AutomationTurnResult,
   AutomationTurnUsage,
   AutomationVerifyDraftFn,
 } from "./types.ts";

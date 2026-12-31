@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a bug in @cosmkiwi/automation-core or @cosmkiwi/automation-svelte
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@cosmkiwi/automation-core"
+        - "@cosmkiwi/automation-svelte"
+        - Both / Monorepo
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime & Version
+      placeholder: "e.g. Bun 1.5, Chrome 134, Cloudflare Workers, Node 22"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and minimal reproduction steps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true

@@ -1,5 +1,10 @@
 import { DEFAULT_MAX_ITERATIONS, extractFromChunks, mergeUsage } from "./chunks.ts";
-import { DEFAULT_LOCALHOST_BASE_URL } from "./pricing.ts";
+import {
+  DEFAULT_LOCALHOST_BASE_URL,
+  DEFAULT_MODEL_CATALOG,
+  computeTurnCost,
+  findModelConfig,
+} from "./pricing.ts";
 import { compactPayload, pruneToolHistory } from "./prune.ts";
 import type {
   AutomationAdapterConfig,
@@ -279,6 +284,8 @@ export async function runAutomationTurn(input: AutomationTurnInput): Promise<Aut
         reply: "",
         receipts,
         usage: emptyUsage(),
+        costUsd: 0,
+        costSource: "unknown",
         hitMaxIterations: false,
         durationMs: elapsedMs(),
         cancelled: true,
@@ -292,6 +299,8 @@ export async function runAutomationTurn(input: AutomationTurnInput): Promise<Aut
       reply: "",
       receipts,
       usage: emptyUsage(),
+      costUsd: 0,
+      costSource: "unknown",
       hitMaxIterations: false,
       durationMs: elapsedMs(),
       cancelled: true,
@@ -338,10 +347,15 @@ export async function runAutomationTurn(input: AutomationTurnInput): Promise<Aut
     }
   }
 
+  const modelCfg = findModelConfig(input.model, DEFAULT_MODEL_CATALOG, input.provider);
+  const { costUsd, costSource } = computeTurnCost(usage, modelCfg);
+
   return {
     reply: text,
     receipts,
     usage,
+    costUsd,
+    costSource,
     hitMaxIterations,
     durationMs: elapsedMs(),
     ...(auditIssues && auditIssues.length > 0 ? { auditIssues } : {}),

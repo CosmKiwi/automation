@@ -1,0 +1,113 @@
+name: Release & Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 0.1.0)"
+        required: true
+        type: string
+      dry_run:
+        description: "Run npm publish --dry-run instead of publishing"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Verify & Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Resolve and verify release version
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW_VER="${{ inputs.version }}"
+            DRY="${{ inputs.dry_run }}"
+          else
+            RAW_VER="${GITHUB_REF_NAME#v}"
+            DRY="false"
+          fi
+          VERSION="${RAW_VER#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid semver version: $VERSION" >&2
+            exit 1
+          fi
+
+          CORE_VER=$(node -p "require('./packages/core/package.json').version")
+          SVELTE_VER=$(node -p "require('./packages/svelte/package.json').version")
+          if [ "$CORE_VER" != "$VERSION" ] || [ "$SVELTE_VER" != "$VERSION" ]; then
+            echo "Tag/input version ($VERSION) does not match package versions (core=$CORE_VER, svelte=$SVELTE_VER)" >&2
+            exit 1
+          fi
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "dry_run=${DRY}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build @cosmkiwi/automation-core
+        run: bun run build
+
+      - name: Run unit tests
+        run: bun test
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Verify llms.txt sync
+        run: bun run docs:llms
+
+      - name: Publish @cosmkiwi/automation-core
+        working-directory: packages/core
+        shell: bash
+        run: |
+          FLAGS="--access public"
+          if [[ "${{ steps.ver.outputs.version }}" == *-* ]]; then
+            FLAGS="$FLAGS --tag next"
+          fi
+          if [ "${{ steps.ver.outputs.dry_run }}" = "true" ]; then
+            npm publish $FLAGS --dry-run
+          else
+            npm publish $FLAGS --provenance
+          fi
+
+      - name: Publish @cosmkiwi/automation-svelte
+        working-directory: packages/svelte
+        shell: bash
+        run: |
+          FLAGS="--access public"
+          if [[ "${{ steps.ver.outputs.version }}" == *-* ]]; then
+            FLAGS="$FLAGS --tag next"
+          fi
+          if [ "${{ steps.ver.outputs.dry_run }}" = "true" ]; then
+            npm publish $FLAGS --dry-run
+          else
+            npm publish $FLAGS --provenance
+          fi
+
+      - name: Create GitHub Release
+        if: steps.ver.outputs.dry_run != 'true' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" \
+            --title "v${{ steps.ver.outputs.version }}" \
+            --generate-notes

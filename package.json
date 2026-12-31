@@ -8,7 +8,9 @@
   ],
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/svelte/tsconfig.json --noEmit"
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/svelte/tsconfig.json --noEmit",
+    "build": "bun --filter @cosmkiwi/automation-core build",
+    "docs:llms": "bun run scripts/generate-llms.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.2.15",

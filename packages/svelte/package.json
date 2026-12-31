@@ -3,6 +3,28 @@
   "version": "0.1.0",
   "description": "Optional zero-initial-load Svelte 5 UI kit for @cosmkiwi/automation (AutomationPanel, AutomationMarkdown, namespaced BYOK store).",
   "license": "MIT",
+  "author": "CosmKiwi",
+  "homepage": "https://github.com/CosmKiwi/automation#readme",
+  "bugs": {
+    "url": "https://github.com/CosmKiwi/automation/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CosmKiwi/automation.git",
+    "directory": "packages/svelte"
+  },
+  "keywords": [
+    "svelte",
+    "svelte-5",
+    "ai",
+    "copilot",
+    "byok",
+    "webmcp",
+    "markdown",
+    "openrouter",
+    "zdr",
+    "cosmkiwi"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -10,6 +32,18 @@
       "svelte": "./src/index.ts",
       "import": "./src/index.ts"
     }
+  },
+  "files": [
+    "src/index.ts",
+    "src/store.ts",
+    "src/svelte-shims.d.ts",
+    "src/AutomationMarkdown.svelte",
+    "src/AutomationPanel.svelte",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "marked": "^18.4.5"

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   DEFAULT_MODEL_CATALOG,
   compactPayload,
+  computeTurnCost,
   computeTurnCostUsd,
   extractFromChunks,
   findModelConfig,
@@ -146,7 +147,7 @@ describe("pricing & anti-double-billing", () => {
     const rate2027 = resolveModelRate(flash!, new Date("2027-01-01T00:00:00Z"));
     expect(rate2027).toEqual({ inputPer1M: 1.5, outputPer1M: 7.5 });
 
-    const exactOverride = computeTurnCostUsd(
+    const exactOverride = computeTurnCost(
       {
         inputTokens: 1000,
         outputTokens: 500,
@@ -156,7 +157,20 @@ describe("pricing & anti-double-billing", () => {
       },
       flash,
     );
-    expect(exactOverride).toBe(0.0042);
+    expect(exactOverride).toEqual({ costUsd: 0.0042, costSource: "provider" });
+
+    const estimated = computeTurnCost(
+      { inputTokens: 1_000_000, outputTokens: 0, thinkingTokens: 0, totalTokens: 1_000_000 },
+      flash,
+      new Date("2026-12-31T00:00:00Z"),
+    );
+    expect(estimated).toEqual({ costUsd: 0.75, costSource: "estimated" });
+
+    const unknown = computeTurnCost(
+      { inputTokens: 1000, outputTokens: 500, thinkingTokens: 0, totalTokens: 1500 },
+      undefined,
+    );
+    expect(unknown).toEqual({ costUsd: 0, costSource: "unknown" });
 
     const localModel = findModelConfig("qwen3:8b", DEFAULT_MODEL_CATALOG, "localhost");
     expect(
@@ -288,6 +302,8 @@ describe("runAutomationTurn", () => {
     expect(result.receipts[0]!.tool).toBe("get_kpi");
     expect(result.usage.inputTokens).toBe(250);
     expect(result.usage.outputTokens).toBe(45);
+    expect(result.costSource).toBe("estimated");
+    expect(result.costUsd).toBeGreaterThan(0);
   });
 
   test("handles AbortController cancellation cleanly with partial receipts", async () => {

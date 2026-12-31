@@ -1,5 +1,9 @@
 import { inferThinkingIncludedInOutput } from "./chunks.ts";
-import type { AutomationProviderId, AutomationTurnUsage } from "./types.ts";
+import type {
+  AutomationCostSource,
+  AutomationProviderId,
+  AutomationTurnUsage,
+} from "./types.ts";
 
 export interface ScheduledModelRate {
   /** Inclusive YYYY-MM-DD (UTC) */
@@ -152,24 +156,27 @@ export function findModelConfig(
 }
 
 /**
- * Compute USD cost for a turn:
- * 1. Exact `usage.providerCostUsd` takes precedence when reported (> 0).
- * 2. Otherwise resolves the active rate (respecting date schedules) and bills
- *    `thinkingTokens` at the output rate ONLY when not already folded into `outputTokens`.
+ * Compute USD cost and its provenance (`"provider" | "estimated" | "unknown"`):
+ * 1. Exact `usage.providerCostUsd` takes precedence when reported (> 0) → `"provider"`.
+ * 2. Otherwise resolves the active catalog rate (respecting date schedules) and bills
+ *    `thinkingTokens` at the output rate ONLY when not already folded into `outputTokens` → `"estimated"`.
+ * 3. When neither provider cost nor a matching catalog entry exists → `{ costUsd: 0, costSource: "unknown" }`.
  */
-export function computeTurnCostUsd(
+export function computeTurnCost(
   usage: AutomationTurnUsage,
   modelConfig: AutomationModelConfig | undefined,
   asOf: Date = new Date(),
-): number {
+): { costUsd: number; costSource: AutomationCostSource } {
   if (
     typeof usage.providerCostUsd === "number" &&
     Number.isFinite(usage.providerCostUsd) &&
     usage.providerCostUsd > 0
   ) {
-    return usage.providerCostUsd;
+    return { costUsd: usage.providerCostUsd, costSource: "provider" };
   }
-  if (!modelConfig) return 0;
+  if (!modelConfig) {
+    return { costUsd: 0, costSource: "unknown" };
+  }
 
   const rate = resolveModelRate(modelConfig, asOf);
   const thinking = usage.thinkingTokens ?? 0;
@@ -183,10 +190,19 @@ export function computeTurnCostUsd(
     );
   const billableOutputTokens = included ? usage.outputTokens : usage.outputTokens + thinking;
 
-  return (
+  const costUsd =
     (usage.inputTokens / 1_000_000) * rate.inputPer1M +
-    (billableOutputTokens / 1_000_000) * rate.outputPer1M
-  );
+    (billableOutputTokens / 1_000_000) * rate.outputPer1M;
+
+  return { costUsd, costSource: "estimated" };
+}
+
+export function computeTurnCostUsd(
+  usage: AutomationTurnUsage,
+  modelConfig: AutomationModelConfig | undefined,
+  asOf: Date = new Date(),
+): number {
+  return computeTurnCost(usage, modelConfig, asOf).costUsd;
 }
 
 export function formatTokens(n: number): string {

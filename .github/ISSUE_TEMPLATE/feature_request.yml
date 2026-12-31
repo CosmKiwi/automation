@@ -1,0 +1,28 @@
+name: Feature Request
+description: Propose a focused enhancement aligned with @cosmkiwi/automation's lean design
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Target Package
+      options:
+        - "@cosmkiwi/automation-core"
+        - "@cosmkiwi/automation-svelte"
+        - Docs / Semantic Schema
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem does this solve across browser, CLI, or Worker usage?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behavior
+      description: Keep it lean and zero-lock-in (0 bytes on initial load, DOM-free core).
+    validations:
+      required: true

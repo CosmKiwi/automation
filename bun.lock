@@ -17,7 +17,7 @@
         "@tanstack/ai-anthropic": "^1.4.2",
         "@tanstack/ai-gemini": "^1.8.0",
         "@tanstack/ai-openai": "^1.5.0",
-        "@tanstack/ai-openrouter": "latest",
+        "@tanstack/ai-openrouter": "^1.4.1",
       },
     },
     "packages/svelte": {
