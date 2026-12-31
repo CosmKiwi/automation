@@ -127,9 +127,9 @@ console.log(res.reply, res.costUsd, res.costSource);
 
 ```bash
 bun install
+bun run build
 bun test
 bun run typecheck
-bun run build
 bun run docs:llms
 ```
 
